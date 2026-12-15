@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#03272a">
+  <title>Tautan tamu • Panji &amp; Zubaidah</title>
+  <link rel="icon" href="assets/monogram.svg">
+  <link rel="stylesheet" href="undangan.css">
+  <style>
+    body{background:linear-gradient(#01222080,#012220bf),url('assets/senja.webp') center/cover fixed;min-height:100svh;display:grid;place-items:center;padding:1.5rem 1rem}
+    main{width:min(100%,34rem);padding:clamp(1.25rem,4vw,2.2rem);border:1px solid var(--line);border-radius:1rem;background:#03282afb}
+    h1{font-size:clamp(2rem,7vw,3.4rem);margin:1rem 0}
+    form{margin:1.35rem 0 0;text-align:left}
+    label{display:block;color:#f8dca6;margin-top:1rem}
+    input,textarea{border-radius:.45rem;display:block;width:100%;font:inherit;line-height:1.4;color:#073332;border:1px solid var(--gold);padding:.7rem;margin-top:.3rem;background:#fffcf4}
+    textarea{resize:vertical}
+    .actions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:1.2rem 0}
+    .actions>*{padding:.68rem 1.15rem;flex:1 1 auto;border-color:var(--gold)}
+    #notice{min-height:1.65rem;color:var(--gold)}
+    #lihat{text-decoration:underline;text-underline-offset:4px}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    :disabled{opacity:.5;cursor:default}
+  </style>
+</head>
+<body>
+<main>
+  <p class="label">Panji &amp; Zubaidah</p>
+  <h1>Tautan Tamu</h1>
+  <p>Masukkan nama tamu untuk membuat sapaan di sampul undangan. Nama hanya digunakan pada tautan dan pesan di bawah.</p>
+  <form onsubmit="return false">
+    <label>Alamat undangan yang sudah terbit
+      <input id="url" type="url" autocomplete="off" placeholder="https://nama.github.io/undangan/" required>
+    </label>
+    <label>Nama tamu beserta sapaan
+      <input id="guest" autocomplete="off" maxlength="90" placeholder="Bapak Ahmad dan Keluarga">
+    </label>
+    <label>Tautan undangan<input id="link" readonly></label>
+    <label>Pesan WhatsApp<textarea rows="6" id="teks" readonly></textarea></label>
+    <div class="actions">
+      <button type="button" class="outline" data-copy="link">Salin Tautan</button>
+      <button type="button" class="pill" data-copy="teks">Salin Pesan</button>
+    </div>
+  </form>
+  <p id="notice" role="status"></p>
+  <a id="lihat" rel="noopener noreferrer" target="_blank" hidden>Pratinjau undangan tamu</a>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  if (location.protocol==="https:" || location.protocol==="http:") el("url").value=new URL("./",location.href).href;
+  function buat(){
+    const nama = el("guest").value.trim().replace(/\s+/g," ");
+    let tautan="";
+    try{
+      const url = new URL(el("url").value.trim());
+      if (/^https?:$/.test(url.protocol) && !url.username && !url.password) {
+        url.hash="";
+        url.search="";
+        if(url.pathname.endsWith("/tamu.html")) url.pathname=url.pathname.slice(0,-9);
+        if(nama) url.searchParams.set("to",nama);
+        tautan=url.href;
+      }
+    } catch {}
+    el("link").value=tautan;
+    el("lihat").hidden=!tautan;
+    el("lihat").href=tautan;
+    el("notice").textContent=tautan ? "" : "Masukkan alamat lengkap undangan terlebih dahulu.";
+    document.querySelectorAll("[data-copy]").forEach(btn=>btn.disabled=!tautan);
+    el("teks").value=tautan ? [
+      "Assalamu’alaikum warahmatullahi wabarakatuh.",
+      "Yth. "+(nama || "Bapak/Ibu/Saudara/i")+",",
+      "Dengan penuh syukur, kami mengundang Anda untuk menghadiri resepsi pernikahan Panji Noor Prasetyo dan Zubaidah.",
+      "Minggu, 17 Januari 2027\nPukul 08.00 WITA (07.00 WIB)\nDesa Sei Pasanan, RT 004/RW 002, Kecamatan Kahayan Kuala, Kabupaten Pulang Pisau, Kalimantan Tengah.",
+      "Silakan buka undangan melalui tautan berikut.\n"+tautan,
+      "Terima kasih atas kehadiran dan doa restu Anda.",
+      "Wassalamu’alaikum warahmatullahi wabarakatuh."
+    ].join("\n\n") : "";
+  }
+  document.querySelector("form").addEventListener("input",buat);
+  document.querySelectorAll("[data-copy]").forEach(btn=>btn.onclick=async()=>{
+    const field=el(btn.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(field.value);
+      el("notice").textContent=field.id==="link" ? "Tautan tersalin." : "Pesan tersalin.";
+    } catch {
+      field.focus(); field.select();
+      el("notice").textContent="Teks sudah dipilih. Gunakan perintah Salin di perangkat Anda.";
+    }
+  });
+  buat();
+</script>
+</body>
+</html>
